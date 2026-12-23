@@ -1,0 +1,41 @@
+{
+  "name": "pagetwin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gives every page of a built site a Markdown twin, llms.txt, a sitemap and robots.txt, and fails the build when a twin doesn't say what its page says.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0"
+  },
+  "bin": {
+    "pagetwin": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepare": "lefthook install",
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check:secrets": "git ls-files -z | xargs -0 bash scripts/hooks/check-secrets.sh",
+    "check:commits": "bash scripts/hooks/check-commits.sh",
+    "ci": "npm run check:secrets && npm run check:commits && npm run lint && npm run typecheck && npm run test:coverage && npm run build",
+    "prove": "bash scripts/prove.sh"
+  },
+  "dependencies": {
+    "parse5": "8.1.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "24.19.4",
+    "@vitest/coverage-v8": "5.1.2",
+    "lefthook": "2.3.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
