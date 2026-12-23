@@ -137,6 +137,16 @@ describe('toMarkdown', () => {
 });
 
 describe('the comparison', () => {
+  it('reads a minus or a point next to formatting as the page does', () => {
+    for (const body of [
+      '<p>base × 2<sup><em>n</em>−1</sup></p>',
+      '<p>a <b>−5</b> b <em>n</em>-1</p>',
+      '<p><b>3</b>.5 and <s>9</s>,5</p>',
+    ])
+      expect(convert(body).words, body).toBeUndefined();
+    expect(compare('<p>costs −5</p>', 'costs *5*').words).toContain('-5');
+  });
+
   it('sees a number that changed', () => {
     expect(compare('<p>It costs $29 a month</p>', 'It costs $19 a month').words).toBe(
       '1 word missing ($29), 1 word not on the page ($19); it differs after "It costs"',
