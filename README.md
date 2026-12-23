@@ -1,13 +1,13 @@
-# pagetwin
+# PerfectLine SEO
 
 AI assistants read Markdown more easily than HTML, so more and more sites publish both. Then somebody changes a price on the page, and the Markdown keeps the old one.
 
-pagetwin gives every page of a built site a Markdown twin, and fails the build when a twin doesn't say what its page says. It also writes `llms.txt`, `llms-full.txt`, `sitemap.xml` and `robots.txt` where they are missing, and checks the basics that search engines and assistants rely on. It works on the folder your build makes, whatever made it, and changes nothing in your pages.
+PerfectLine SEO gives every page of a built site a Markdown twin, and fails the build when a twin doesn't say what its page says. It also writes `llms.txt`, `llms-full.txt`, `sitemap.xml` and `robots.txt` where they are missing, and checks the basics that search engines and assistants rely on. It works on the folder your build makes, whatever made it, and changes nothing in your pages.
 
 ```
-$ pagetwin build dist
+$ pl-seo build dist
 wrote 0 files
-left alone, not made by pagetwin: index.md, sitemap.xml, robots.txt, llms.txt, llms-full.txt
+left alone, not made by pl-seo: index.md, sitemap.xml, robots.txt, llms.txt, llms-full.txt
 index.md
   error    doesn't say what the page says: 1 word missing ($29), 1 word not on the page ($19); it differs after "It costs"  [markdown-words]
 1 page: 1 error, 0 warnings
@@ -15,18 +15,20 @@ index.md
 
 ## Use it
 
-It isn't on npm yet. From a clone, with Node 22.18 or newer:
+With Node 22.18 or newer:
 
 ```
-npm ci && npm run build
-node dist/main.js build path/to/your/dist
+npm install --save-dev --save-exact @perfectline-io/seo
+npx pl-seo build path/to/your/dist
 ```
 
-| Command                 | What it does                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| `pagetwin build FOLDER` | Writes what is missing, then checks the folder                                           |
-| `pagetwin check FOLDER` | Checks a build folder and changes nothing                                                |
-| `pagetwin check URL`    | Checks a live site: its files and the first 20 pages of its sitemap (`--max N` for more) |
+Run it at the end of your build script, so a page and its twin can't drift apart.
+
+| Command               | What it does                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| `pl-seo build FOLDER` | Writes what is missing, then checks the folder                                           |
+| `pl-seo check FOLDER` | Checks a build folder and changes nothing                                                |
+| `pl-seo check URL`    | Checks a live site: its files and the first 20 pages of its sitemap (`--max N` for more) |
 
 `--strict` makes warnings fail too, `--json` prints the result for other programs, `--site URL` gives the site's address when the home page has no canonical link. The exit code is 0 when all is well, 1 when there are problems and 2 when it couldn't run.
 
@@ -39,7 +41,7 @@ Only `check URL` uses the network, and only the site you name.
 - **`sitemap.xml`**, unless your framework made one. A date is only given when the page states one (`article:modified_time`).
 - **`robots.txt`** that welcomes everyone and names the sitemap.
 
-It leaves out pages marked `noindex`, redirects, error pages and copies whose canonical is another page. It never overwrites a file it didn't make, or one of its own that was edited since: `.pagetwin.json` in the build folder lists what it made.
+It leaves out pages marked `noindex`, redirects, error pages and copies whose canonical is another page. It never overwrites a file it didn't make, or one of its own that was edited since: `.pl-seo.json` in the build folder lists what it made.
 
 ## How the comparison works
 
@@ -64,7 +66,7 @@ To try the converter on any HTML you have: `node scripts/stress.ts FOLDER`. On t
 
 ## Settings
 
-All optional, in `pagetwin.config.json` where you run it, or with `--config FILE`. A setting it doesn't know is an error, so a typo can't switch a check off.
+All optional, in `pl-seo.config.json` where you run it, or with `--config FILE`. A setting it doesn't know is an error, so a typo can't switch a check off.
 
 ```json
 {

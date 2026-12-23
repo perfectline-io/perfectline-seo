@@ -1,4 +1,4 @@
-// pagetwin.config.json: everything is optional, and a key it doesn't know is an
+// pl-seo.config.json: everything is optional, and a key it doesn't know is an
 // error, so a typo can't quietly switch a check off.
 
 import { RULES, type RuleId } from './rules.ts';

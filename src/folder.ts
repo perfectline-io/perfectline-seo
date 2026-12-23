@@ -10,8 +10,8 @@ import { readPage } from './page.ts';
 import { pathMatches } from './robots.ts';
 import { isIndexed, type Page, pageUrl, type Site } from './site.ts';
 
-/** The list of files pagetwin made, with their hashes. It lies in the build folder. */
-export const MANIFEST = '.pagetwin.json';
+/** The list of files pl-seo made, with their hashes. It lies in the build folder. */
+export const MANIFEST = '.pl-seo.json';
 
 function htmlFiles(dir: string, under = ''): string[] {
   return readdirSync(join(dir, under), { withFileTypes: true })
@@ -126,7 +126,7 @@ function readManifest(dir: string): Record<string, string> {
 
 export interface Written {
   written: string[];
-  /** Files that were there and that pagetwin didn't make, or that were edited since. */
+  /** Files that were there and that pl-seo didn't make, or that were edited since. */
   kept: string[];
 }
 

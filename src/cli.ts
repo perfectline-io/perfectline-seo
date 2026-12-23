@@ -15,15 +15,15 @@ import { type Fetch, loadLive } from './live.ts';
 import { type Finding, RULES } from './rules.ts';
 import { checkSite, type Site } from './site.ts';
 
-export const HELP = `pagetwin gives every page of a built site a Markdown twin, and checks that both say the same.
+export const HELP = `PerfectLine SEO gives every page of a built site a Markdown twin, and checks that both say the same.
 
-  pagetwin build FOLDER   write what is missing (Markdown, llms.txt, llms-full.txt,
+  pl-seo build FOLDER   write what is missing (Markdown, llms.txt, llms-full.txt,
                           sitemap.xml, robots.txt), then check the folder
-  pagetwin check FOLDER   check a build folder, change nothing
-  pagetwin check URL      check a live site: its files and the pages in its sitemap
+  pl-seo check FOLDER   check a build folder, change nothing
+  pl-seo check URL      check a live site: its files and the pages in its sitemap
 
   --site URL      the site's address (default: the home page's canonical link)
-  --config FILE   settings (default: pagetwin.config.json, if it is there)
+  --config FILE   settings (default: pl-seo.config.json, if it is there)
   --max N         pages to read on a live site (default 20)
   --strict        warnings fail too
   --json          the result as JSON
@@ -38,7 +38,7 @@ export interface Result {
   err: string;
 }
 
-const CONFIG_FILE = 'pagetwin.config.json';
+const CONFIG_FILE = 'pl-seo.config.json';
 
 function readConfig(path: string | undefined, site: string | undefined): Config {
   const file = path ?? CONFIG_FILE;
@@ -120,7 +120,7 @@ export async function run(args: readonly string[], fetcher?: Fetch): Promise<Res
     }
     const wrote = made ? `wrote ${plural(made.written.length, 'file')}\n` : '';
     const kept = made?.kept.length
-      ? `left alone, not made by pagetwin: ${made.kept.join(', ')}\n`
+      ? `left alone, not made by pl-seo: ${made.kept.join(', ')}\n`
       : '';
     return { code, out: wrote + kept + report(findings, site.pages.length), err: '' };
   } catch (e) {
@@ -128,6 +128,6 @@ export async function run(args: readonly string[], fetcher?: Fetch): Promise<Res
       e instanceof ConfigError ||
       String((e as { code?: string }).code).startsWith('ERR_PARSE_ARGS');
     if (!known) throw e;
-    return { code: 2, out: '', err: `pagetwin: ${(e as Error).message}\n` };
+    return { code: 2, out: '', err: `pl-seo: ${(e as Error).message}\n` };
   }
 }

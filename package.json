@@ -1,15 +1,37 @@
 {
-  "name": "pagetwin",
+  "name": "@perfectline-io/seo",
   "version": "0.1.0",
-  "private": true,
-  "description": "Gives every page of a built site a Markdown twin, llms.txt, a sitemap and robots.txt, and fails the build when a twin doesn't say what its page says.",
+  "description": "PerfectLine SEO: gives every page of a built site a Markdown twin, llms.txt, a sitemap and robots.txt, and fails the build when a twin doesn't say what its page says.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/perfectline-io/perfectline-seo.git"
+  },
+  "homepage": "https://github.com/perfectline-io/perfectline-seo#readme",
+  "bugs": {
+    "url": "https://github.com/perfectline-io/perfectline-seo/issues"
+  },
+  "keywords": [
+    "seo",
+    "geo",
+    "aeo",
+    "llms.txt",
+    "markdown",
+    "sitemap",
+    "robots.txt",
+    "ai-search",
+    "static-site",
+    "cli"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": "^22.18.0 || >=23.6.0"
   },
   "bin": {
-    "pagetwin": "dist/main.js"
+    "pl-seo": "dist/main.js"
   },
   "files": [
     "dist"

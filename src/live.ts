@@ -9,7 +9,7 @@ import type { Page, Site } from './site.ts';
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
-const AGENT = 'pagetwin';
+const AGENT = 'perfectline-seo';
 const TIMEOUT_MS = 15_000;
 const MAX_BYTES = 5_000_000;
 const MAX_REDIRECTS = 5;
@@ -97,7 +97,7 @@ async function getSitemap(
   return found;
 }
 
-/** Where a page's Markdown may be: its own link, or the places pagetwin writes it. */
+/** Where a page's Markdown may be: its own link, or the places pl-seo writes it. */
 function markdownUrls(link: string | undefined, url: string): string[] {
   if (link && URL.canParse(link, url)) return [new URL(link, url).href];
   const u = new URL(url);

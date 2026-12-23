@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packs pagetwin as npm would, installs that package in an empty folder, and
+# Packs PerfectLine SEO as npm would, installs that package in an empty folder, and
 # runs it on a small site: first whole, then broken on purpose.
 set -euo pipefail
 
@@ -13,12 +13,12 @@ npm pack --silent --ignore-scripts --pack-destination "$tmp" >/dev/null
 mkdir -p "$tmp/app/site/about"
 cd "$tmp/app"
 npm init -y >/dev/null
-npm install --silent --ignore-scripts --no-audit --no-fund "$tmp"/pagetwin-*.tgz
+npm install --silent --ignore-scripts --no-audit --no-fund "$tmp"/perfectline-io-seo-*.tgz
 
 page() {
   cat <<HTML
 <!doctype html><html lang="en"><head><title>A page for the proof</title>
-<meta name="description" content="A small page that pagetwin is tried on, with a price in it.">
+<meta name="description" content="A small page that PerfectLine SEO is tried on, with a price in it.">
 <link rel="canonical" href="https://example.com$1"></head>
 <body><main><h1>Proof</h1><p>It costs <b>\$29</b>. <a href="/about/">About</a></p></main></body></html>
 HTML
@@ -39,7 +39,7 @@ expect() {
   n=$((n + 1))
   echo "ok: $what"
 }
-tool=./node_modules/.bin/pagetwin
+tool=./node_modules/.bin/pl-seo
 
 expect 1 "a site without the files fails" "$tool" check site
 expect 0 "build writes them and passes" "$tool" build site

@@ -15,7 +15,7 @@ import { run } from './cli.ts';
 const SITE = 'https://example.com';
 let dir = '';
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'pagetwin-'));
+  dir = mkdtempSync(join(tmpdir(), 'pl-seo-'));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -97,7 +97,7 @@ describe('build', () => {
     put('index.md', '# Page /\n\nIt costs $19.\n');
     const r = await run(['build', dir]);
     expect(r.code).toBe(1);
-    expect(r.out).toContain('left alone, not made by pagetwin: index.md');
+    expect(r.out).toContain('left alone, not made by pl-seo: index.md');
     expect(r.out).toContain('1 word missing ($29), 1 word not on the page ($19)');
     expect(get('index.md')).toContain('$19');
   });
@@ -119,8 +119,8 @@ describe('build', () => {
     put('copy/index.html', page('/', {}));
     put('404.html', page('/404'));
     put('demo/index.html', '<p>x</p>');
-    put('pagetwin.config.json', '{"exclude":["demo/*"]}');
-    const r = await json('build', dir, '--config', at('pagetwin.config.json'));
+    put('pl-seo.config.json', '{"exclude":["demo/*"]}');
+    const r = await json('build', dir, '--config', at('pl-seo.config.json'));
     expect(r.findings).toEqual([]);
     expect(r.written).toEqual([
       'index.md',

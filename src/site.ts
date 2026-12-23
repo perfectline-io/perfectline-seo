@@ -49,7 +49,7 @@ export function isIndexed(p: Page): boolean {
 }
 
 // Crawlers that fetch pages to answer people. Blocking the ones that only
-// collect training data is a choice pagetwin has no opinion on.
+// collect training data is a choice pl-seo has no opinion on.
 const ANSWER_BOTS = ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot'];
 
 function robotsFindings(site: Site, config: Config): Finding[] {
