@@ -70,6 +70,7 @@ const ASIDE = 0xe000;
 
 function readInline(s: string, base: string, links: Set<string>): string {
   // Code spans and escaped characters go first: nothing in them is formatting.
+  // Marks are taken out last, or `*n*-1` would have its minus after a mark and the page's after a letter.
   const kept: string[] = [];
   const keep = (t: string) => {
     if (kept.length >= 6400) return t;
@@ -93,6 +94,7 @@ function readInline(s: string, base: string, links: Set<string>): string {
       if (url) links.add(url);
       return label;
     })
+    .replace(/\*|~~|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu, '')
     .replace(/&(\w+);/g, (all, name: string) => ENTITIES[name] ?? all)
     .replace(/[\ue000-\uf8ff]/g, (c) => kept[c.charCodeAt(0) - ASIDE] ?? '');
 }

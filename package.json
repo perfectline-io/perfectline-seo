@@ -1,6 +1,6 @@
 {
   "name": "@perfectline-io/seo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "PerfectLine SEO: gives every page of a built site a Markdown twin, llms.txt, a sitemap and robots.txt, and fails the build when a twin doesn't say what its page says.",
   "license": "MIT",
   "repository": {
