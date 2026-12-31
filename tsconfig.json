@@ -23,5 +23,5 @@
     "exactOptionalPropertyTypes": true,
     "skipLibCheck": true
   },
-  "include": ["src", "scripts", "*.ts"]
+  "include": ["src", "guard", "scripts", "*.ts"]
 }
