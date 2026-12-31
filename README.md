@@ -146,15 +146,23 @@ All four parts have to be there, and the scan doesn't complain when one is missi
 
 **It is red until a person allows it** when a pull request does one of these:
 
-- changes `.gitleaks.toml`, `.npmrc` (npm reads it, and it can switch every script off), `npm-shrinkwrap.json`, the hooks, a workflow, `scripts/prove.sh` or the guard, or an npm script that was there before
+- changes `.gitleaks.toml`, `.npmrc` (npm reads it, and it can switch every script off), `npm-shrinkwrap.json`, the hooks, a workflow, `scripts/prove.sh` or the guard
+- changes `biome.json`, `tsconfig.json`, `tsconfig.build.json`, `.nvmrc` or a `.gitattributes` in any folder, also when the change makes a rule stricter
+- in `package.json`, changes an npm script that was there before, adds one that npm runs before or after it (such as `prelint`), changes a tool's settings, or takes a package from somewhere else than npm
 - changes `vitest.config.ts`, unless a coverage floor only goes up
-- relaxes a compiler or lint rule, or has fewer files checked
+- adds another Biome config or an `.ignore` file in any folder, or changes a `.gitignore` so that it hides a file from the linter
 - deletes or skips a test, or makes one check less
 - silences a check in the code, with `biome-ignore` or `@ts-ignore` for example
 
 It is also red when it can't find out what the pull request changes. Then there is nothing to allow: open the run under Details and start it again.
 
-**It doesn't look at `package-lock.json`.** A changed one can bring in another version of a test tool, or one from another place, and `Gate guard` stays green. Look at that file yourself when it changes.
+**What it doesn't see.** It stays green with each of these, so look for them yourself:
+
+- A changed `package-lock.json`. It can bring in another version of a test tool, or one from another place. Look at that file whenever it changes.
+- A source file that Biome skips: in a folder named `build`, larger than 1 MB, or not valid UTF-8.
+- Code that the compiler doesn't check: a `.js` file, or a `.ts` file in a new folder outside `src`, `guard` and `scripts` that nothing imports.
+- A `.d.ts` file that declares a module without types. Everything imported from that module is then `any`.
+- A test, or code, written so that a check finds nothing. Gate's README has examples.
 
 Any other pull request passes without anybody doing anything. `npm run guard` shows the verdict on your commits before you push; it compares them with `origin/main`.
 

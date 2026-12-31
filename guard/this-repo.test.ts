@@ -69,6 +69,21 @@ it.each([
   ]);
 });
 
+// Changes that the guard finds nothing in by itself, so only `protected` stops them.
+it.each([
+  ['biome.json', '{}', '{ "javascript": { "linter": { "enabled": false } } }'],
+  ['tsconfig.json', '{}', '{ "compilerOptions": { "incremental": true } }'],
+  ['tsconfig.build.json', '{}', '{ "compilerOptions": { "incremental": true } }'],
+  ['.nvmrc', '24', '26'],
+  ['.gitattributes', '', 'src/main.ts working-tree-encoding=ISO-8859-1'],
+  ['src/.gitattributes', null, 'main.ts working-tree-encoding=ISO-8859-1'],
+])('asks a person about any change to %s', (path, before, after) => {
+  expect(compare([{ path, before, after }], { ...config, protected: [] })).toEqual([]);
+  expect(compare([{ path, before, after }], config)).toMatchObject([
+    { rule: 'gate-changed', path },
+  ]);
+});
+
 it.each(['src/a.test.ts', 'guard/a.test.ts', 'scripts/a.test.ts'])('asks when %s goes', (path) => {
   const before = "it('adds', () => { expect(add(1, 2)).toBe(3); });";
   const rules = compare([{ path, before, after: null }], config).map(({ rule }) => rule);
@@ -83,6 +98,30 @@ it('asks nobody about new code, a new test and the README', () => {
     { path: 'README.md', before: 'a', after: 'b' },
   ];
   expect(compare(files, config)).toEqual([]);
+});
+
+it.each([
+  ['a new version', { version: '1.0.1' }],
+  ['an updated tool', { devDependencies: { vitest: '5.1.3' } }],
+  ['a script with a new name', { scripts: { test: 'vitest run', docs: 'node docs.ts' } }],
+])('asks nobody about %s in package.json', (_, change) => {
+  const before = {
+    version: '1.0.0',
+    scripts: { test: 'vitest run' },
+    devDependencies: { vitest: '5.1.2' },
+  };
+  const after = { ...before, ...change };
+  const file = {
+    path: 'package.json',
+    before: JSON.stringify(before),
+    after: JSON.stringify(after),
+  };
+  expect(compare([file], config)).toEqual([]);
+});
+
+it('asks nobody about a change to package-lock.json', () => {
+  const file = { path: 'package-lock.json', before: '{}', after: '{ "lockfileVersion": 3 }' };
+  expect(compare([file], config)).toEqual([]);
 });
 
 it('judges with the files of the default branch, never with those of the pull request', () => {

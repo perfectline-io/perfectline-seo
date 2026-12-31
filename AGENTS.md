@@ -23,7 +23,7 @@ The comment at the top of the test file says that CI doesn't run these tests. Th
 
 ## Where Gate guard comes from
 
-`guard/` is a copy from the same commit of Gate, 1b268f5, without the job that runs old tests against new code (`old-tests.ts`, `run-old-tests.ts` and `old-tests.test.ts`). Fix a fault of the guard in Gate and copy it again. What this repo adds is `guard/this-repo.test.ts` and the last step of `.github/workflows/gate-guard.yml`, which makes the pull request red when the guard fails; an update keeps both. Which files need a person beside the guard's own list stands in `guard.config.json`. Keep `tests` there the same as `include` in `vitest.config.ts`.
+`guard/` is a copy from the same commit of Gate, 1b268f5, without the job that runs old tests against new code (`old-tests.ts`, `run-old-tests.ts` and `old-tests.test.ts`). One file differs from Gate's: `guard/details.test.ts` leaves out the `protected` list of this repo, because its cases about `biome.json` fail when that file is protected; keep this until Gate has it too. Fix a fault of the guard in Gate and copy it again. What this repo adds is `guard/this-repo.test.ts` and the last step of `.github/workflows/gate-guard.yml`, which makes the pull request red when the guard fails; an update keeps both. Which files need a person beside the guard's own list stands in `guard.config.json`. Keep `tests` there the same as `include` in `vitest.config.ts`.
 
 ## Commands
 
