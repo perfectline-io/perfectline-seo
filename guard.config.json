@@ -1,0 +1,5 @@
+{
+  "protected": ["scripts/hooks/**", "scripts/prove.sh"],
+  "tests": ["src/**/*.test.ts", "guard/**/*.test.ts", "scripts/**/*.test.ts"],
+  "agents": []
+}

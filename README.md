@@ -93,7 +93,7 @@ All optional, in `pl-seo.config.json` where you run it, or with `--config FILE`.
 
 ## Working on this repo
 
-`npm ci` installs everything and sets up the commit hook. `npm run ci` runs what the hook runs, on the whole repo, and builds the package. GitHub runs the same on every pull request, under the name `Checks`, and adds two slower steps: `npm run test:secrets` tests the secrets scan, and `npm run prove` tries the packed package on a small site.
+`npm ci` installs everything and sets up the commit hook. `npm run ci` runs what the hook runs, on the whole repo, and builds the package. GitHub runs the same on every pull request, under the name `Checks`, and adds two slower steps: `npm run test:secrets` tests the secrets scan, and `npm run prove` tries the packed package on a small site. A second check, `Gate guard`, looks at whether the pull request changes the checks themselves.
 
 ### The secrets scan
 
@@ -131,7 +131,7 @@ The scan can stop something that is no secret, such as the commit hash of a mode
    ```
 
 3. Stage both files and commit them together. If the scan now names another rule for the same value, such as `generic-api-key`, add it to `targetRules` too, as in `["long-value-beside-a-secret-word", "generic-api-key"]`, then stage and commit again. Most real hashes need both.
-4. Open a pull request. A person has to look at the value and the exception, and merge it. **`Checks` is green with an exception in it, also with a wrong one, so this review is what stops a wrong one.**
+4. Open a pull request. `Gate guard` is red, because `.gitleaks.toml` is part of the checks. A person looks at the value and at all four parts of the exception, and allows it as under [Gate guard](#gate-guard). **`Checks` is green with an exception in it, also with a wrong one, and `Gate guard` doesn't say whether it is right. Only the person who looks can tell.**
 
 All four parts have to be there, and the scan doesn't complain when one is missing or too wide:
 
@@ -139,6 +139,26 @@ All four parts have to be there, and the scan doesn't complain when one is missi
 - Without `condition = "AND"`, the file alone is enough, and so is the value alone in any file.
 - Without `paths`, the value passes in every file.
 - Without `regexes`, everything that the rule finds in that file passes. Without `^` and `$` around the value, a longer one that contains it passes too.
+
+### Gate guard
+
+`Checks` runs the files of the pull request itself, so a pull request could switch off what would stop it. `Gate guard` runs from `main` instead. It compares the files before and after as text, and runs nothing from the pull request. It comes from [PerfectLine Gate](https://github.com/perfectline-io/perfectline-gate), whose README says what it finds and what it misses.
+
+**It is red until a person allows it** when a pull request does one of these:
+
+- changes `.gitleaks.toml`, the hooks, a workflow, `scripts/prove.sh` or the guard, or an npm script that was there before
+- changes `vitest.config.ts`, unless a coverage floor only goes up
+- relaxes a compiler or lint rule, or has fewer files checked
+- deletes or skips a test, or makes one check less
+- silences a check in the code, with `biome-ignore` or `@ts-ignore` for example
+
+It is also red when it can't find out what the pull request changes. Then there is nothing to allow: open the run under Details and start it again.
+
+Any other pull request passes without anybody doing anything. `npm run guard` shows the verdict on your commits before you push; it compares them with `origin/main`.
+
+**To allow a change,** somebody with write access looks at it and comments `/allow` with the commit, for example `/allow 1a2b3c4d5e6f`. The red status shows the exact line. It counts for that commit only, so a new push asks again.
+
+A red `Gate guard` stops a merge only where the branch rules require it. It can't tell a person from an agent that uses the person's account.
 
 ## Licence
 
