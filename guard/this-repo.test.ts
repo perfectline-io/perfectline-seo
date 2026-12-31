@@ -1,17 +1,18 @@
-// Not from Gate: this repo's own tests of what happens when the guard can't judge a change.
+// Not from Gate: tests of this repo's settings, and of what happens when the guard can't judge a change.
 
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
+import { compare } from './compare.ts';
 import type { Git } from './git.ts';
 import { type Api, judge } from './pull-request.ts';
+import { parseSettings } from './settings.ts';
 
-const workflow = readFileSync(
-  join(import.meta.dirname, '../.github/workflows/gate-guard.yml'),
-  'utf8',
-);
+const fromRoot = (path: string) => readFileSync(join(import.meta.dirname, '..', path), 'utf8');
+const config = parseSettings(fromRoot('guard.config.json'));
+const workflow = fromRoot('.github/workflows/gate-guard.yml');
 const lastStep = workflow.slice(workflow.lastIndexOf('\n      - '));
 const script = lastStep.split('run: |\n')[1]?.replace(/^ {10}/gm, '') ?? '';
 let folder: string;
@@ -52,6 +53,35 @@ function runLastStep(head: string, number: string) {
 const red = (commit: string) =>
   `api --silent repos/o/r/statuses/${commit} -f state=error -f context=Gate guard -f description=Couldn't compare the checks. See Details, then run the job again. -f target_url=https://example.com/run`;
 
+it.each([
+  '.gitleaks.toml',
+  '.github/workflows/ci.yml',
+  'lefthook.yml',
+  'scripts/hooks/check-secrets.sh',
+  'scripts/prove.sh',
+  'guard.config.json',
+])('asks a person about a change to %s', (path) => {
+  expect(compare([{ path, before: 'a', after: 'b' }], config)).toMatchObject([
+    { rule: 'gate-changed', path },
+  ]);
+});
+
+it.each(['src/a.test.ts', 'guard/a.test.ts', 'scripts/a.test.ts'])('asks when %s goes', (path) => {
+  const before = "it('adds', () => { expect(add(1, 2)).toBe(3); });";
+  const rules = compare([{ path, before, after: null }], config).map(({ rule }) => rule);
+  expect(rules).toContain('test-removed');
+});
+
+it('asks nobody about new code, a new test and the README', () => {
+  const test = "it('adds', () => { expect(add(1, 2)).toBe(3); });";
+  const files = [
+    { path: 'src/a.ts', before: 'export const a = 1;', after: 'export const a = 2;' },
+    { path: 'src/a.test.ts', before: null, after: test },
+    { path: 'README.md', before: 'a', after: 'b' },
+  ];
+  expect(compare(files, config)).toEqual([]);
+});
+
 it('runs the last step whenever an earlier one failed or ran out of time', () => {
   expect(lastStep).toContain('\n        if: failure() || cancelled()\n');
 });
@@ -87,7 +117,6 @@ it.each(['fetch', 'merge-base', 'diff'])('gives no verdict when git %s fails', a
     }
     return '';
   };
-  const config = { protected: [], tests: [], agents: [] };
   const verdict = judge(1, { api, git, config, runUrl: 'https://example.com' });
   await expect(verdict).rejects.toThrow(`git ${broken} failed`);
   expect(posts).toEqual([]);
