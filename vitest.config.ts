@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 // `mode` is 'secrets' under `npm run test:secrets`, the slow tests of the secrets scan.
 // A CLI flag rather than an env var so the script runs in any shell, cmd.exe too.
 export default defineConfig(({ mode }) => ({
+  // Or Vite looks for a PostCSS config and runs it, and that can end the tests early with exit 0.
+  css: { postcss: {} },
   test: {
     include: mode === 'secrets' ? ['scripts/**/*.test.ts'] : ['{src,guard}/**/*.test.ts'],
     // The first scan on a machine downloads Gitleaks.

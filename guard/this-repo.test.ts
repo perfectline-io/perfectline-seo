@@ -5,6 +5,7 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
+import testConfig from '../vitest.config.ts';
 import { compare } from './compare.ts';
 import type { Git } from './git.ts';
 import { type Api, judge } from './pull-request.ts';
@@ -54,6 +55,8 @@ const red = (commit: string) =>
   `api --silent repos/o/r/statuses/${commit} -f state=error -f context=Gate guard -f description=Couldn't compare the checks. See Details, then run the job again. -f target_url=https://example.com/run`;
 
 it.each([
+  '.npmrc',
+  'npm-shrinkwrap.json',
   '.gitleaks.toml',
   '.github/workflows/ci.yml',
   'lefthook.yml',
@@ -80,6 +83,21 @@ it('asks nobody about new code, a new test and the README', () => {
     { path: 'README.md', before: 'a', after: 'b' },
   ];
   expect(compare(files, config)).toEqual([]);
+});
+
+it('judges with the files of the default branch, never with those of the pull request', () => {
+  const refs = [...workflow.matchAll(/^ +ref: (.*)$/gm)].map(([, ref]) => ref);
+  expect(refs).toHaveLength(1);
+  expect(refs[0]).toMatch(/^\$\{\{ github\.event\.repository\.default_branch \}\}$/);
+});
+
+it('installs in CI without running the install scripts of the pull request', () => {
+  const installs = fromRoot('.github/workflows/ci.yml').match(/run: npm (?:ci|install).*/g);
+  expect(installs).toEqual(['run: npm ci --ignore-scripts']);
+});
+
+it('keeps the test runner from loading a PostCSS config', () => {
+  expect(testConfig({ mode: 'test', command: 'serve' })).toMatchObject({ css: { postcss: {} } });
 });
 
 it('runs the last step whenever an earlier one failed or ran out of time', () => {

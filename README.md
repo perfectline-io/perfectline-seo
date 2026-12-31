@@ -146,13 +146,15 @@ All four parts have to be there, and the scan doesn't complain when one is missi
 
 **It is red until a person allows it** when a pull request does one of these:
 
-- changes `.gitleaks.toml`, the hooks, a workflow, `scripts/prove.sh` or the guard, or an npm script that was there before
+- changes `.gitleaks.toml`, `.npmrc` (npm reads it, and it can switch every script off), `npm-shrinkwrap.json`, the hooks, a workflow, `scripts/prove.sh` or the guard, or an npm script that was there before
 - changes `vitest.config.ts`, unless a coverage floor only goes up
 - relaxes a compiler or lint rule, or has fewer files checked
 - deletes or skips a test, or makes one check less
 - silences a check in the code, with `biome-ignore` or `@ts-ignore` for example
 
 It is also red when it can't find out what the pull request changes. Then there is nothing to allow: open the run under Details and start it again.
+
+**It doesn't look at `package-lock.json`.** A changed one can bring in another version of a test tool, or one from another place, and `Gate guard` stays green. Look at that file yourself when it changes.
 
 Any other pull request passes without anybody doing anything. `npm run guard` shows the verdict on your commits before you push; it compares them with `origin/main`.
 

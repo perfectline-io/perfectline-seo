@@ -46,7 +46,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # Without the install scripts: a new `postinstall` in package.json could switch off
+      # every `npm run` below.
+      - run: npm ci --ignore-scripts
 
       # Every value from the event goes through env, never `${{ }}` inside
       # run: a PR title is text anyone opening a PR can type, and expanding it
