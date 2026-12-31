@@ -173,3 +173,5 @@ A red `Gate guard` stops a merge only where the branch rules require it. It can'
 ## Licence
 
 MIT
+
+<!-- Trial of the Gate guard check. Not to be merged. -->
