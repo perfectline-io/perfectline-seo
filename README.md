@@ -91,6 +91,55 @@ All optional, in `pl-seo.config.json` where you run it, or with `--config FILE`.
 - It makes the Markdown available. Whether your server also sends it for `Accept: text/markdown` is up to your host.
 - Passing says that the files are there and agree. It doesn't promise a ranking or a citation.
 
+## Working on this repo
+
+`npm ci` installs everything and sets up the commit hook. `npm run ci` runs what the hook runs, on the whole repo, and builds the package. GitHub runs the same on every pull request, under the name `Checks`, and adds two slower steps: `npm run test:secrets` tests the secrets scan, and `npm run prove` tries the packed package on a small site.
+
+### The secrets scan
+
+The hook and CI refuse a file that seems to hold a secret, and name the file, the line and the rule, never the value. [Gitleaks](https://github.com/gitleaks/gitleaks) does the search, with its own rules and those in `.gitleaks.toml`. The scan comes from [PerfectLine Gate](https://github.com/perfectline-io/perfectline-gate).
+
+**What it finds.** Keys with the known form of a provider, and long tokens of any provider: 40 or more letters, digits, `_` or `-`, close after the word token, secret or key. The value can stand on the same line, in quotes on the next line, or without quotes after a colon, as `name: value` in YAML. A shorter value can be refused too, by one of Gitleaks' own rules. A file named `.env` or `.env.*` is refused whatever it holds, except a template such as `.env.example`.
+
+**What it misses.** Don't rely on it for these common forms of a long token:
+
+- a pair of `name:` and `value:` on two lines, in YAML or JSON
+- a default, as in `${API_TOKEN:-…}`
+- a comment line between the name and the value
+- only a space before the token, as in `--api-token …`
+- another word before it in the same quotes, as in `'Bearer …'`
+- a value on the line after `>-` in YAML
+
+It doesn't look at lockfiles, binary files or the Git history, only at what is staged or tracked now.
+
+**The first commit downloads Gitleaks 8.30.1**, 8 MB from GitHub. The script checks it against a checksum and keeps it in `~/.cache/gitleaks`; after that no network is needed. When it can't download it, the commit is refused with one line that says why. Gitleaks is under the [MIT licence](https://github.com/gitleaks/gitleaks/blob/v8.30.1/LICENSE). The scan has only run on Linux: Windows and Mac are untried.
+
+### Let one harmless value through
+
+The scan can stop something that is no secret, such as the commit hash of a model next to the word tokenizer. Skipping the hook doesn't help, because CI finds the value again. Write an exception instead:
+
+1. Look at what the scan printed: `SECRET DETECTED in config/model.json:1 (long-value-beside-a-secret-word)`. In brackets is the rule.
+2. Add an exception for that rule, that file and that exact value at the end of `.gitleaks.toml`:
+
+   ```toml
+   [[allowlists]]
+   description = "The commit of the tokenizer model we use"
+   targetRules = ["long-value-beside-a-secret-word"]
+   condition = "AND"
+   paths = ['''(?:^|/)config/model\.json$''']
+   regexes = ['''^0123456789abcdef0123456789abcdef01234567$''']
+   ```
+
+3. Stage both files and commit them together. If the scan now names another rule for the same value, such as `generic-api-key`, add it to `targetRules` too, as in `["long-value-beside-a-secret-word", "generic-api-key"]`, then stage and commit again. Most real hashes need both.
+4. Open a pull request. A person has to look at the value and the exception, and merge it. **`Checks` is green with an exception in it, also with a wrong one, so this review is what stops a wrong one.**
+
+All four parts have to be there, and the scan doesn't complain when one is missing or too wide:
+
+- Without `targetRules`, Gitleaks skips the whole file, and a real key in it passes.
+- Without `condition = "AND"`, the file alone is enough, and so is the value alone in any file.
+- Without `paths`, the value passes in every file.
+- Without `regexes`, everything that the rule finds in that file passes. Without `^` and `$` around the value, a longer one that contains it passes too.
+
 ## Licence
 
 MIT
